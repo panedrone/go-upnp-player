@@ -5,7 +5,7 @@
 [![codecov](https://codecov.io/gh/panedrone/go-upnp-player/graph/badge.svg)](https://codecov.io/gh/panedrone/go-upnp-player)
 [![License: ISC](https://img.shields.io/badge/license-ISC-blue.svg)](LICENSE)
 
-![go-upnp-player: library tree with a starred release, playlist with track properties, output devices, the 18-band equalizer and the DSD card](docs/img/screenshot-1.1.64.png)
+![go-upnp-player: library tree with a starred release, playlist with track properties, output devices, the 18-band equalizer and the settings](docs/img/screenshot-1.1.65.png)
 
 A player for a lossless library that plays to network UPnP/DLNA streamers. It does not try to play
 to everything: it finds the streamers on the home network, shows them as a list and sends to the
@@ -60,7 +60,7 @@ WAV or DSD files, and/or FLAC or WAV images with `.cue` sheets.
    download tracks from the player themselves; without the rule you get "the command went through,
    but silence".
 4. The player opens in a window of its own (the zip version: in the browser at
-   `http://localhost:8090/`). In the **Library folders** card
+   `http://localhost:8090/`). In the **Settings** card, under **Library folders**,
    enter your music folders (one per line) and press **Save**; the library is scanned.
 5. Pick a renderer in the **Output** card (press **Use** on hover), build a playlist with the
    **→** button next to a folder, a cue sheet or a track, and click a track in the playlist to
@@ -162,7 +162,7 @@ Settings live in `~/Library/Application Support/go-upnp-player`, the log and the
 incoming connections for go-upnp-player when asked (renderers download tracks from it).
 
 Music on a Windows PC: *Finder → Go → Connect to Server* → `smb://<PC>/<share>`; the share
-appears under `/Volumes/<share>`, which goes into **Library folders**. Windows does not share
+appears under `/Volumes/<share>`, which goes into **Library folders** in **Settings**. Windows does not share
 through an account without a password; use one that has one.
 
 ## Use
@@ -174,8 +174,9 @@ through an account without a password; use one that has one.
   engine built into Windows 10/11); closing the window quits it, minimizing just minimizes. The
   zip and `go install` versions have no window and use the browser: stop them with the **⏻ Quit**
   button on the page. Either way the renderer is stopped first, then the player exits.
-- **Check for updates:** the cloud button by the version in the status bar. The player asks GitHub only
-  when it is pressed. A newer version shows in the status bar with the way to get it: the setup
+- **Check for updates:** the cloud button by the version in the status bar. The player asks GitHub
+  when it is pressed, and at start if **Check for a new version at start** is on in **Settings**
+  (off by default). A newer version shows in the status bar with the way to get it: the setup
   copy downloads the new setup, a `go install` copy updates itself with `go install` and restarts,
   the zip version opens the release page.
 - Started from cmd or PowerShell, it attaches to that console and prints Fiber's startup banner.

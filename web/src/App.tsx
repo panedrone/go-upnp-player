@@ -7,7 +7,6 @@ import Tree, { RevealRequest } from './Tree'
 import Playlist from './Playlist'
 import TrackProperties from './TrackProperties'
 import Equalizer from './Equalizer'
-import DsdCard from './DsdCard'
 import Settings from './Settings'
 
 
@@ -50,7 +49,7 @@ export default function App() {
     }
   }, [theme])
 
-  // "Check for updates": asked only on a click, the answer shown in the status bar until
+  // "Check for updates": asked on a click (or at start, see below), the answer shown in the status bar until
   // the user closes it (the × or a click on the message): it does not run away by itself
   type UpdateNote =
     | { kind: 'checking' }
@@ -66,6 +65,33 @@ export default function App() {
       .checkUpdate()
       .then((o) => setUpdateNote(o.newer ? { kind: 'offer', offer: o } : { kind: 'latest', version: o.current }))
       .catch((e) => setUpdateNote({ kind: 'error', message: e instanceof Error ? e.message : String(e) }))
+  }
+  // the check at start (Settings): its offer shows as if the button had found it, unless the
+  // user is already checking, or closed this very offer earlier in this tab
+  const startOfferKey = 'go-upnp-player.start-offer-closed'
+  useEffect(() => {
+    api
+      .startUpdate()
+      .then((o) => {
+        let closed = ''
+        try {
+          closed = sessionStorage.getItem(startOfferKey) ?? ''
+        } catch {
+          // no storage: the offer shows on every load
+        }
+        if (o?.newer && o.latest !== closed) setUpdateNote((n) => n ?? { kind: 'offer', offer: o })
+      })
+      .catch(() => {})
+  }, [])
+  const closeUpdateNote = () => {
+    if (updateNote?.kind === 'offer') {
+      try {
+        sessionStorage.setItem(startOfferKey, updateNote.offer.latest)
+      } catch {
+        // no storage: the offer shows again on the next load
+      }
+    }
+    setUpdateNote(null)
   }
   const installUpdate = () => {
     setUpdateNote({ kind: 'installing' })
@@ -508,8 +534,10 @@ export default function App() {
             </ListGroup>
           </Card>
           <Equalizer onError={showErr} />
-          <DsdCard onError={showErr} applying={!!state?.dsdApplying} playing={transport === 'PLAYING' && !!track?.dsdRate} />
-          <Settings scanning={!!state?.library.scanning} tracks={state?.library.tracks ?? 0} />
+          <Settings
+            scanning={!!state?.library.scanning} tracks={state?.library.tracks ?? 0}
+            onError={showErr} dsdApplying={!!state?.dsdApplying} dsdPlaying={transport === 'PLAYING' && !!track?.dsdRate}
+          />
         </div>
         </Panel>
       </PanelGroup>
@@ -566,7 +594,7 @@ export default function App() {
         <span className="flex-grow-1" />
         {updateNote && (
           <span className="status-upd">
-            <UpdateMessage note={updateNote} onClose={() => setUpdateNote(null)} onInstall={installUpdate} />
+            <UpdateMessage note={updateNote} onClose={closeUpdateNote} onInstall={installUpdate} />
           </span>
         )}
         {/* check for updates beside the version it compares; the answer is just left of it */}

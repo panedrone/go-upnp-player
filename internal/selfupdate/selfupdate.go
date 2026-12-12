@@ -1,6 +1,6 @@
 // Package selfupdate asks GitHub for the latest release and updates a go install copy of
-// the player. Nothing here runs by itself: only the user's "Check for updates" and
-// "Update" clicks reach it.
+// the player. It asks GitHub on the user's "Check for updates" click, and once at start when
+// the user has turned that on in Settings; it updates only on the user's "Update" click.
 package selfupdate
 
 import (
@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"os/exec"
@@ -15,6 +16,7 @@ import (
 	"runtime/debug"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/panedrone/go-upnp-player/internal/services"
@@ -202,6 +204,44 @@ func Check(ctx context.Context, current string, installed bool) (services.Update
 	offer = o
 	offerMu.Unlock()
 	return o, nil
+}
+
+// the check at start: started is set before it runs, done closes when it has an answer
+var (
+	startStarted atomic.Bool
+	startDone    = make(chan struct{})
+	startOffer   services.UpdateOffer // read only after startDone is closed
+)
+
+// CheckAtStart runs the check once at start. A failure is only logged: the user did not
+// ask this time, and the button stays to ask again.
+func CheckAtStart(ctx context.Context, current string, installed bool) {
+	if !startStarted.CompareAndSwap(false, true) {
+		return
+	}
+	defer close(startDone)
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	o, err := Check(ctx, current, installed)
+	if err != nil {
+		log.Printf("update check at start: %v", err)
+		return
+	}
+	startOffer = o
+}
+
+// StartOffer waits for the check at start and gives its answer when it found a newer
+// version; false when it found none, failed, or did not run.
+func StartOffer(ctx context.Context) (services.UpdateOffer, bool) {
+	if !startStarted.Load() {
+		return services.UpdateOffer{}, false
+	}
+	select {
+	case <-startDone:
+		return startOffer, startOffer.Newer
+	case <-ctx.Done():
+		return services.UpdateOffer{}, false
+	}
 }
 
 // OfferedURL is the download or release page the last check offered; empty if none.

@@ -85,13 +85,34 @@ type settingsDTO struct {
 	Roots []string `json:"roots"`
 }
 
+type settingsOutDTO struct {
+	Roots       []string `json:"roots"`
+	CheckUpdate bool     `json:"checkUpdate"`
+}
+
 // GetSettings — GET /api/settings
 func GetSettings(c fiber.Ctx) error {
-	roots := config.Get().Roots
+	cfg := config.Get()
+	roots := cfg.Roots
 	if roots == nil {
 		roots = []string{}
 	}
-	return c.JSON(settingsDTO{Roots: roots})
+	return c.JSON(settingsOutDTO{Roots: roots, CheckUpdate: cfg.CheckUpdate})
+}
+
+// PutCheckUpdate handles PUT /api/settings/check-update: whether the player asks for a
+// newer version at start. Takes effect at the next start.
+func PutCheckUpdate(c fiber.Ctx) error {
+	var in struct {
+		On bool `json:"on"`
+	}
+	if err := c.Bind().Body(&in); err != nil {
+		return fiber.NewError(fiber.StatusBadRequest, err.Error())
+	}
+	if err := config.Update(func(cfg *config.Config) { cfg.CheckUpdate = in.On }); err != nil {
+		return err
+	}
+	return c.SendStatus(fiber.StatusNoContent)
 }
 
 // PutSettings handles PUT /api/settings: saves the folders and rescans.

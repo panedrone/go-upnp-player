@@ -18,6 +18,8 @@ type Config struct {
 	Playlist Playlist            `json:"playlist"`
 	// Starred: library folders marked with a star, by path
 	Starred []string `json:"starred,omitempty"`
+	// CheckUpdate: ask GitHub for a newer version once at start; off unless the user turns it on
+	CheckUpdate bool `json:"checkUpdate,omitempty"`
 	// Window: where the player's own window was when it closed (ADR-018); nil until then
 	Window *Window `json:"window,omitempty"`
 	// UI: what the Qt window remembers (ADR-027), the page keeping the same in its

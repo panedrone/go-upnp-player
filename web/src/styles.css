@@ -55,7 +55,7 @@ body { overflow: hidden; font-size: 14px; }
 .tree-row .btn.star-btn.starred { visibility: visible; color: var(--bs-warning); }
 .tree-row:not(:hover) .btn.star-btn.starred { background: transparent; border-color: transparent; }
 .tree-row .btn.star-btn + .hover-btn { margin-left: 0; }
-/* the DSD card: one line, a label before each select */
+/* Settings, DSD → PCM: one line, a label before each select */
 .dsd-line { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
 /* the labels and the text in the selects with their capitals on the middle of the line (.cap-mid):
    a select's text is moved by padding, half of which moves the middle of its content box */
@@ -116,13 +116,19 @@ body { overflow: hidden; font-size: 14px; }
 /* the ▶ glyph sits 1 px below the middle of its line (measured 2026-11-11): the line is
    lifted by 1 px, the button keeps its height */
 .track-table .btn.hover-btn { line-height: calc(1.35em - 2px); padding-bottom: 2px; }
-/* the current track's Pause/Resume after its i: on row hover, like the i */
+/* Play (Pause/Resume on the current track) after the i: on row hover, like the i */
 .track-table .btn.pause-btn { margin-left: 4px; }
 .col-dur { width: 64px; }
 
 /* track properties under the playlist: a name column, the value wraps (long MD5, tool) */
 .props-head { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); border-bottom: 1px solid var(--bs-border-color-translucent); }
 .props-table { font-size: .85rem; }
+/* the Settings card's parts take the same headings; the track count beside one is plain text */
+.settings-count { text-transform: none; letter-spacing: normal; font-weight: normal; }
+/* the Settings headings have no line under them; instead every part but the first is set off
+   from the one above by a line over its heading, from edge to edge of the card */
+.settings-head { border-bottom: 0; }
+.settings-sep { margin-top: 1rem; border-top: 1px solid var(--bs-border-color-translucent); margin-left: calc(-1 * var(--bs-card-spacer-x)); margin-right: calc(-1 * var(--bs-card-spacer-x)); padding-left: var(--bs-card-spacer-x); padding-right: var(--bs-card-spacer-x); }
 .props-table td { padding: 1px 6px 1px 0; background: transparent; }
 .props-key { width: 1%; padding-right: 14px !important; }
 .props-val { word-break: break-word; user-select: text; }

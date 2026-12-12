@@ -106,3 +106,23 @@ func TestGoInstall(t *testing.T) {
 		t.Fatal("the old exe was not removed")
 	}
 }
+
+func TestCheckAtStart(t *testing.T) {
+	if _, ok := StartOffer(context.Background()); ok {
+		t.Fatal("an offer before any check at start")
+	}
+	body := `{"tag_name":"v1.2.0","html_url":"https://github.com/x/releases/tag/v1.2.0","assets":[]}`
+	swap(t, &httpDo, func(*http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: 200, Status: "200 OK", Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	swap(t, &runGo, func(context.Context, []string, ...string) ([]byte, error) { return nil, errors.New("no go") })
+	CheckAtStart(context.Background(), "1.1.0", false)
+	o, ok := StartOffer(context.Background())
+	if !ok || o.Latest != "1.2.0" || !o.Newer {
+		t.Fatalf("%+v %v", o, ok)
+	}
+	CheckAtStart(context.Background(), "1.3.0", false) // once per process: the second call does nothing
+	if o, _ := StartOffer(context.Background()); o.Latest != "1.2.0" || !o.Newer {
+		t.Fatalf("checked twice: %+v", o)
+	}
+}

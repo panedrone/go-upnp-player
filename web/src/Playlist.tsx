@@ -118,19 +118,19 @@ export default function Playlist({ tracks, playingId, playState, onPause, onResu
                           >
                             <InfoIcon />
                           </Button>
-                          {/* the current track pauses and resumes right here, after its i, on hover */}
-                          {current && (
-                            <Button
-                              size="sm" variant="secondary" className="hover-btn icon-btn pause-btn"
-                              title={playState === 'playing' ? 'Pause' : 'Resume'}
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                toggle()
-                              }}
-                            >
-                              {playState === 'playing' ? <PauseIcon /> : <PlayIcon />}
-                            </Button>
-                          )}
+                          {/* after the i, on hover: the current track pauses and resumes, any other
+                              row plays, as a click on the row does */}
+                          <Button
+                            size="sm" variant="secondary" className="hover-btn icon-btn pause-btn"
+                            title={current ? (playState === 'playing' ? 'Pause' : 'Resume') : 'Play'}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              if (current) toggle()
+                              else onPlay(i)
+                            }}
+                          >
+                            {current && playState === 'playing' ? <PauseIcon /> : <PlayIcon />}
+                          </Button>
                           {/* while the start is under way, right after the title */}
                           {pendingIndex === i && <Spinner size="sm" className="ms-2 flex-shrink-0 text-body-secondary" />}
                         </div>

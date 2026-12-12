@@ -19,8 +19,20 @@ var (
 	Restart func() error
 )
 
-// CheckUpdate handles GET /api/update: the "Check for updates" button. The player asks
-// GitHub only here, when the user clicks.
+// StartUpdate handles GET /api/update/start: what the check at start found (Settings, "Check
+// for updates at start"). It waits for that check; 204 when it found no newer version or did
+// not run.
+func StartUpdate(c fiber.Ctx) error {
+	ctx, cancel := context.WithTimeout(c.Context(), 25*time.Second)
+	defer cancel()
+	o, ok := selfupdate.StartOffer(ctx)
+	if !ok {
+		return c.SendStatus(fiber.StatusNoContent)
+	}
+	return c.JSON(o)
+}
+
+// CheckUpdate handles GET /api/update: the "Check for updates" button.
 func CheckUpdate(c fiber.Ctx) error {
 	ctx, cancel := context.WithTimeout(c.Context(), 20*time.Second)
 	defer cancel()

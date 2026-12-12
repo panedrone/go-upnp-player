@@ -29,7 +29,7 @@ export function ToPlaylistIcon() {
   )
 }
 
-// the arrow in the DSD card's title ("DSD → PCM"): drawn, the "→" character sat low
+// the arrow in the DSD heading of Settings ("DSD → PCM"): drawn, the "→" character sat low
 export function ArrowIcon() {
   return (
     <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

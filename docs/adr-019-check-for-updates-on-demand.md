@@ -2,7 +2,8 @@
 
 **Status:** Accepted 2026-11-13 (1.1.14); the Linux restart fixed in 1.1.16. Nothing open.
 The go install target (`@<tag>`) is superseded by [ADR-034](adr-034-update-with-go-install-at-latest.md) (`@latest`);
-which copy updates by go install, by [ADR-035](adr-035-any-copy-with-go-updates-in-its-own-folder.md).
+which copy updates by go install, by [ADR-035](adr-035-any-copy-with-go-updates-in-its-own-folder.md);
+the rejection of a check on start, by [ADR-036](adr-036-check-for-updates-at-start-opt-in.md) (an opt-in switch).
 **Overcome:** on Windows end to end (1.1.14 → 1.1.15 by the setup and by go install), on Linux
 by go install (1.1.16 → 1.1.17, the owner's VM, 2026-11-13), on macOS 12 by go install
 (1.1.29 → 1.1.30, 2026-11-15); in tests

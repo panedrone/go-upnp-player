@@ -136,6 +136,9 @@ func main() {
 	defer stop()
 	go bg_workers.RunPlayerPoll(ctx)
 	go bg_workers.RunAutoScan(ctx)
+	if config.Get().CheckUpdate {
+		go selfupdate.CheckAtStart(ctx, handlers.AppVersion, handlers.Installed)
+	}
 	// the Quit button in the UI takes the same path as Ctrl+C
 	handlers.RequestShutdown = stop
 

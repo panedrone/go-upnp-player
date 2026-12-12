@@ -21,7 +21,9 @@ the release page in the status bar: the Qt copy has no setup yet, and `go instal
 web player.
 
 - **Check for updates** (the cloud button by the version in the status bar, [ADR-019](adr-019-check-for-updates-on-demand.md)):
-  the player asks GitHub only on this click. A newer version is offered in the status bar, with a
+  the player asks GitHub on this click, and once at start when **Check for a new version at start**
+  is on in Settings ([ADR-036](adr-036-check-for-updates-at-start-opt-in.md); off by default, and at
+  start only a newer version is told). A newer version is offered in the status bar, with a
   ×, the way this copy updates: the setup copy downloads the new setup; any other copy with Go at hand
   rebuilds itself with `go install` at the latest version, into its own folder, and restarts
   (the click sends nothing: the backend decides what to build and where,
@@ -43,7 +45,9 @@ web player.
   answered, the backend's.
 - **Layout.** One page, no modal dialogs:
   - three columns with splitters (`react-resizable-panels`; they stack on screens ≤ 900 px);
-  - Library tree, playlist, and on the right the Output, Equalizer, DSD and Library folders cards;
+  - Library tree, playlist, and on the right the Output, Equalizer and Settings cards;
+    Settings has its parts under headings, none folding on its own: Library folders (with the
+    track count), Updates and DSD → PCM;
   - under the playlist, behind a splitter of its own, the Properties card.
 - **Library tree** ([ADR-011](adr-011-library-tree-navigation.md)):
   - folders, cue sheets and track files (FLAC, WAV, DSF, DFF), names only (lengths are in the
@@ -67,8 +71,9 @@ web player.
   (volume is the selected device's). What plays is shown in the playlist: its row is bold and
   marked ▶ left of the track number. A click anywhere on a row plays it; under the pointer its title
   is underlined. The i button right after the title, shown on row hover like the tree's buttons, shows the
-  track's properties and leaves playback alone. While the current track plays or is paused, its
-  row also has Pause or Resume right after the i, shown on hover like the i, and a click on the
+  track's properties and leaves playback alone. Right after the i, shown on hover like the i, a
+  Play button plays the row, as a click on it does. While the current track plays or is paused,
+  that button on its row is Pause or Resume, and a click on the
   row past its title and i does the same; only its title plays it again, underlined under the
   pointer itself. Album headers show
   the total time.
@@ -85,13 +90,12 @@ web player.
   a cue track is its file's average. A DSD track shows its own rate, 1 bit and e.g. "DSD128
   (DSF)", and in Encoding the PCM it plays as. A WAV track shows "PCM (WAV)"; the Output line
   names the format of the playing file (FLAC, WAV, cue → WAV, DSD… → PCM).
-- **DSD card** ([ADR-028](adr-028-dsd-converted-to-pcm-in-the-player.md)): the PCM rate
+- **DSD → PCM** in Settings, its heading with an LED lit while a DSD track plays ([ADR-028](adr-028-dsd-converted-to-pcm-in-the-player.md)): the PCM rate
   (44.1 / 48 / 88.2 / 96 / 176.4 / 192 kHz as in foobar2000, 176.4 by default,
   [ADR-029](adr-029-dsd-every-rate-up-to-192.md)) and the gain (0 / +3 / +6 dB, +6 by default, as
   foobar2000) as two selects on one line; a change saves at once (`GET`/`PUT /api/dsd`) and restarts a
   playing DSD track where it is (`player.SetDSD`; a new rate rescans the library first); a spinner
   right of the selects while that is under way (`dsdApplying` in the state).
-  Foldable like the other cards.
 - **Playlist and devices.** Only the playlist plays (a click on its row, or Play in its header). Devices are a
   list in the Output card with a Use button; Refresh and the Scan switch in its header. The selected device's row carries its transport badge after its name
   (a lively green for PLAYING, light gray for quiet states, PAUSED on dark amber with white text for PAUSED_PLAYBACK). The

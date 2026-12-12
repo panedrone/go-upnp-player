@@ -65,7 +65,7 @@ internal/player         queue and commands to the selected renderer (package-lev
 internal/bg_workers     renderer poll every second, re-discovery every minute, the auto scan
 internal/power          keeping the PC awake while playing (Windows only)
 internal/selfupdate     the update check (GitHub's latest release) and go install of a new
-                        version, only on the user's click
+                        version: on the user's click, and once at start if turned on
 internal/config         settings in %AppData%\go-upnp-player\config.json
 internal/testkit        for tests only: generated FLAC and WAV files, a fake gmrender renderer
 web/                    React + React-Bootstrap (Vite); web/dist is built at design time,
@@ -89,6 +89,7 @@ CI needs Go only.
 **State.** Everything that must survive a browser change lives in `config.json`:
 
 - library folders, the selected renderer and the equalizer;
+- whether to check for updates at start (`checkUpdate`, [ADR-036](adr-036-check-for-updates-at-start-opt-in.md));
 - how DSD is converted (`dsd.json`, a file of its own beside `config.json`: PCM rate and gain);
 - starred folders (`starred`, by path);
 - where the player's own window was and whether it was maximized;
@@ -98,7 +99,7 @@ CI needs Go only.
 The browser's `localStorage` keeps only per-viewer conveniences:
 
 - expanded tree nodes;
-- whether the EQ and Library folders cards are folded;
+- whether the EQ and Settings cards are folded;
 - column widths;
 - the light/dark theme (`index.html` applies it before the first paint).
 
@@ -251,7 +252,7 @@ flowchart LR
 
     DEC["FLAC decoder<br/>frame by SEEKTABLE<br/>or bisection"]
     PCM["read as is<br/>any sample is a seek"]
-    CONV["DSD → PCM, 24 bit<br/>rate and gain of the DSD card"]
+    CONV["DSD → PCM, 24 bit<br/>rate and gain from Settings"]
 
     EQQ{"equalizer on?"}
     EQ["18-band EQ"]
@@ -291,8 +292,8 @@ A new rate, bit depth or channel count starts a new run (`stream.SameFormat`).
 - **A stream is the file's own samples:** nothing is faded, shaped or padded on the way out
   ([ADR-030](adr-030-no-fade-in-the-stream.md)). With the equalizer on, decoding starts 200 ms
   before the first sample served, so the filters run in on the music instead of starting cold.
-- **DSD** (`.dsf`, `.dff`) is converted to 24-bit PCM on the way, at the rate and gain of the DSD
-  card ([ADR-028](adr-028-dsd-converted-to-pcm-in-the-player.md)): to the rest of the player a DSD
+- **DSD** (`.dsf`, `.dff`) is converted to 24-bit PCM on the way, at the rate and gain set in
+  Settings ([ADR-028](adr-028-dsd-converted-to-pcm-in-the-player.md)): to the rest of the player a DSD
   track is a PCM track of that rate. `services.DSDConverter`: a FIR on the bits through per-byte
   tables (÷8), FIR halvings down to the rate, a 35 kHz low-pass (below 20 kHz at 44.1/48 kHz);
   for a rate of the other family the halvings stop at its counterpart (176.4 kHz for 192 from

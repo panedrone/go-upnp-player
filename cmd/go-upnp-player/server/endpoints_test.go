@@ -158,12 +158,23 @@ func TestEndpointsScenario(t *testing.T) {
 		if got := string(c.status(200, "GET", "/api/version", "")); !strings.Contains(got, `"build":"b1"`) || !strings.Contains(got, `"version":"9.9"`) {
 			t.Fatal(got)
 		}
-		if got := string(c.status(200, "GET", "/api/settings", "")); got != `{"roots":[]}` {
+		if got := string(c.status(200, "GET", "/api/settings", "")); got != `{"roots":[],"checkUpdate":false}` {
 			t.Fatal(got)
 		}
 		if got := string(c.status(200, "GET", "/api/tree", "")); got != "null" && got != "[]" {
 			t.Fatal(got)
 		}
+	})
+
+	t.Run("check for updates at start", func(t *testing.T) {
+		c.status(400, "PUT", "/api/settings/check-update", "{broken")
+		c.status(204, "PUT", "/api/settings/check-update", `{"on":true}`)
+		if got := string(c.status(200, "GET", "/api/settings", "")); !strings.Contains(got, `"checkUpdate":true`) {
+			t.Fatal(got)
+		}
+		c.status(204, "PUT", "/api/settings/check-update", `{"on":false}`)
+		// no check ran at start: nothing to offer, at once
+		c.status(204, "GET", "/api/update/start", "")
 	})
 
 	t.Run("settings start a scan", func(t *testing.T) {
