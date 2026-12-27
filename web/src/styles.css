@@ -194,8 +194,9 @@ input.form-range:focus::-moz-range-thumb { box-shadow: 0 0 0 .2rem rgba(var(--bs
    the system font draws its capitals 1 px below the middle of its line box, so the text looked
    1 px low beside the controls (measured on screenshots at 100 % and 200 %): lift it by 1 px */
 .card-header > span, .card-header > small, .card-header .form-check-label { position: relative; top: -1px; }
-#eq-enabled:checked, #auto-scan:checked { background-color: var(--bs-secondary); border-color: var(--bs-secondary); }
-#eq-enabled:focus, #auto-scan:focus { box-shadow: 0 0 0 .2rem rgba(var(--bs-secondary-rgb), .3); }
+/* every switch on the page, by its kind and not by id: a new one looks the same by itself */
+.form-switch .form-check-input:checked { background-color: var(--bs-secondary); border-color: var(--bs-secondary); }
+.form-switch .form-check-input:focus { box-shadow: 0 0 0 .2rem rgba(var(--bs-secondary-rgb), .3); }
 
 /* a row the tree just jumped to: a short flash, then back to normal */
 @keyframes reveal-flash {

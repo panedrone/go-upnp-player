@@ -123,6 +123,7 @@ func Scan(roots []string) {
 	defer scanning.Store(false)
 
 	loadMetaCache()
+	dsdRate := DSD().Rate
 	idx := &index{byID: map[string]*Track{}, children: map[string][]Node{}}
 	for _, root := range roots {
 		root = filepath.Clean(root)
@@ -145,4 +146,7 @@ func Scan(roots []string) {
 	cur = idx
 	scans++
 	mu.Unlock()
+	if dsdRate == DSD().Rate { // changed on the way: the index mixes both, a rescan follows
+		saveSnapshot(idx, roots, dsdRate)
+	}
 }

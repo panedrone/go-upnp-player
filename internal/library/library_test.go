@@ -57,6 +57,7 @@ func reset() {
 	artCache = map[string]string{}
 	if p := cachePath(); p != "" {
 		_ = os.Remove(p)
+		_ = os.Remove(snapshotPath())
 		_ = os.Remove(legacyCachePath())
 	}
 }

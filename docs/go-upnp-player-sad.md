@@ -60,7 +60,7 @@ internal/services/svc_* pure logic with tests: CUE, WAV geometry, Range, DIDL,
                         queue advance decision, equalizer, MIME choice
 internal/upnp           SSDP discovery, SOAP AVTransport/RenderingControl/ConnectionManager
 internal/stream         FLAC → WAV for a sample range (+ equalizer), raw FLAC
-internal/library        folder walk, cue, tags, cover art, metadata cache
+internal/library        folder walk, cue, tags, cover art, metadata cache, index snapshot
 internal/player         queue and commands to the selected renderer (package-level state)
 internal/bg_workers     renderer poll every second, re-discovery every minute, the auto scan
 internal/power          keeping the PC awake while playing (Windows only)
@@ -95,6 +95,11 @@ CI needs Go only.
 - where the player's own window was and whether it was maximized;
 - the playlist: track IDs, the current index, `source` (the tree node it was built from) and
   `position` (where Play resumes after a restart).
+
+The library index lives in memory and is rebuilt by a scan. Its snapshot, `library-index.gob` beside
+the metadata cache, is written after every scan and loaded at start, so the tree, the search and
+the playlist are there before the start's scan has walked the folders. A snapshot of other library
+folders or another DSD rate is ignored ([ADR-037](adr-037-library-index-snapshot.md)).
 
 The browser's `localStorage` keeps only per-viewer conveniences:
 

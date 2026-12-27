@@ -44,3 +44,4 @@ Each ADR's status line says how far the problem is overcome and what is still op
 | [034](adr-034-update-with-go-install-at-latest.md) | Update with go install builds @latest, and the page knows nothing of it |
 | [035](adr-035-any-copy-with-go-updates-in-its-own-folder.md) | Any copy with Go at hand updates itself with go install, in its own folder |
 | [036](adr-036-check-for-updates-at-start-opt-in.md) | Checking for updates at start, when the user turns it on |
+| [037](adr-037-library-index-snapshot.md) | The library index is kept on disk: a start shows it at once and scans behind it |
